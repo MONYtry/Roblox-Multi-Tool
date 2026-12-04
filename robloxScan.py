@@ -6,8 +6,10 @@ import ctypes
 RobloxInstances = []
 
 def getRobloxProcess(list):
+    # Geht durch die Liste
     for process in list:
-        if (process.Name.startswith("RobloxPlayer")):
+        # Falls der Process RobloxPlayer entspricht
+        if process.Name.startswith("RobloxPlayer"):
             RobloxInstances.append({
                 "name": process.Name,
                 "pid": process.ProcessId
@@ -32,16 +34,24 @@ def displayResults():
 
 
 def getRobloxHandles(buffer, pid):
+    # Holt sich den Header
     header = SYSTEM_HANDLE_INFORMATION_EX.from_buffer(buffer)
-
+    
+    # Holt sich die Anzahl der Handles
     count = header.NumberOfHandles
     print(f"Total Handle-Count {count}")
+    
+    # Berechnet den Offset
     entries_offset = 2 * ctypes.sizeof(ctypes.c_size_t)
+    
     EntryArray = SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX * count
-    hanldes = EntryArray.from_buffer(buffer, entries_offset)
+    handles = EntryArray.from_buffer(buffer, entries_offset)
+    
     roblox_handles = []
 
-    for handle in hanldes:
+    # Geht durch alle Handles
+    for handle in handles:
+        # Falls es dem gesuchtem Prozess entspricht
         if handle.UniqueProcessId == pid:
             roblox_handles.append({
                 "handle": handle.HandleValue,

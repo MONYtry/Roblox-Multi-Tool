@@ -1,8 +1,19 @@
-from robloxScan import getRobloxProcess, getProcessUsage 
+from robloxScan import getRobloxProcess, getRobloxHandles
 import wmi
 import ctypes
 from ctypes import wintypes
-ffrom
+from robloxScan import RobloxInstances
+from winConfig import (
+    OBJ_NAME_INFORMATION,
+    NtQueryObject,
+    UNICODE_STRING,
+    PROCESS_DUP_HANDLE,
+    OpenProcess,kernel32,
+    DuplicateHandle,
+    DUPLICATE_SAME_ACCESS,
+    CloseHandle,
+    SYSTEM_HANDLE_INFORMATION_EX,
+    SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX)
 
 def getObjectName(handle):
     size = 4096
@@ -11,23 +22,13 @@ def getObjectName(handle):
         buffer = ctypes.create_string_buffer(size)
         return_length = wintypes.ULONG()
 
-        status = NtQueryObject(
-            handle,
-            OBJ_NAME_INFORMATION,
-            buffer,
-            size,
-            ctypes.byref(return_length)
-        )
+        status = NtQueryObject(handle, OBJ_NAME_INFORMATION, buffer, size, ctypes.byref(return_length))
 
         if status == 0:
             info = UNICODE_STRING.from_buffer(buffer)
 
             if info.Buffer and info.Length:
-                return ctypes.wstring_at(
-                    info.Buffer,
-                    info.Length // 2
-                )
-
+                return ctypes.wstring_at(info.Buffer,info.Length // 2)
             return None
 
         if return_length.value > size:
@@ -38,6 +39,7 @@ def getObjectName(handle):
     return None
 
 def scanSingleton(pid, roblox_handles):
+    pid = int(pid)
     process = OpenProcess(PROCESS_DUP_HANDLE, False, pid)
 
     if not process:
@@ -115,7 +117,7 @@ def test():
 
     # Rückgabe-Wert
     return_length = wintypes.ULONG(0)
-    status = NtQuerySystemInformation(SystemHandleInformation, buffer,buffer_size,ctypes.byref(return_length))
+    status = NtQuerySystemInformation(SystemHandleInformation, buffer, buffer_size,ctypes.byref(return_length))
         
     # Bei SystemHandleInformation stehen die ersten 4 Bytes für NumberOfHandles.
     handle_count = ctypes.c_size_t.from_buffer(buffer).value
@@ -130,7 +132,9 @@ def test():
 
     if status == 0:
         print("Successfully retrieved system handle information!")
-        pid = 30004
+        # -1 um das letzte Element zu nutzen
+        pid = RobloxInstances[-1]['pid']
+
         handles = getRobloxHandles(buffer,pid)
         scanSingleton(pid,handles)
 
@@ -150,5 +154,6 @@ def main():
     print("--- Roblox Multi-Tool ---")
     f = wmi.WMI()
     getRobloxProcess(f.Win32_Process())
-
-test()
+    test()
+    
+main()
