@@ -9,9 +9,17 @@ from winConfig import (
     CloseHandle,
     SYSTEM_HANDLE_INFORMATION_EX,
     SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX,ctypes,wintypes)
+
 from robloxScan import getRobloxHandles,RobloxInstances
 
 def scanSingleton(pid, roblox_handles):
+    if pid is None:
+        print("PID wasn't given, abort mission!")
+        return
+    if roblox_handles is None:
+        print("roblox_handles wasn't given, abort mission!")
+        return
+    
     pid = int(pid)
     process = OpenProcess(PROCESS_DUP_HANDLE, False, pid)
 
@@ -87,7 +95,6 @@ def test():
     # Erstellt den Buffer mit der oben erstellten Größe
     buffer = ctypes.create_string_buffer(buffer_size)
 
-
     # Rückgabe-Wert
     return_length = wintypes.ULONG(0)
     status = NtQuerySystemInformation(SystemHandleInformation, buffer, buffer_size,ctypes.byref(return_length))
@@ -119,18 +126,28 @@ def getObjectName(handle):
     size = 4096
 
     for _ in range(3):
+        # Speicher reservieren
         buffer = ctypes.create_string_buffer(size)
         return_length = wintypes.ULONG()
-
+        # Windows-API abrufen
+        # Handle = untersuchende Handle
+        # Infomation über den Namen des Objektes
+        # Buffer = größe für die Antwort
+        # Size = größe der Abfrage
+        # return_lenght = Rückgabe wert 
         status = NtQueryObject(handle, OBJ_NAME_INFORMATION, buffer, size, ctypes.byref(return_length))
 
         if status == 0:
+            # Macht aus dem UNICODE-String eine Variable
             info = UNICODE_STRING.from_buffer(buffer)
 
             if info.Buffer and info.Length:
+                # Rechnet bytes in UTF-16 um
+                # WSTRING_AT liest Text aus Speicher
                 return ctypes.wstring_at(info.Buffer,info.Length // 2)
             return None
-
+        
+        # Falls Buffer zu klein ist
         if return_length.value > size:
             size = return_length.value + 1024
         else:
