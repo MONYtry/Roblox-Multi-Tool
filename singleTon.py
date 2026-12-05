@@ -12,6 +12,13 @@ from winConfig import (
 
 from robloxScan import getRobloxHandles,RobloxInstances
 
+def closeDuplicateHandle(handle):
+    if handle:
+        if CloseHandle(handle):
+            print("[+] Duplicate Handle geschlossen")
+        else:
+            print("[-] Fehler:", ctypes.get_last_error())
+            
 def scanSingleton(pid, roblox_handles):
     if pid is None:
         print("PID wasn't given, abort mission!")
