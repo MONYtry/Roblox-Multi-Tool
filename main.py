@@ -3,7 +3,7 @@ import wmi
 import ctypes
 from ctypes import wintypes
 from singleTon import CloseHandle,test
-
+from robloxLogin import login
 
 def closeDuplicateHandle(handle):
     if handle:
@@ -16,8 +16,17 @@ def closeDuplicateHandle(handle):
 
 def main():
     print("--- Roblox Multi-Tool ---")
-    f = wmi.WMI()
-    getRobloxProcess(f.Win32_Process())
-    test()
+    print("1: Close SingleTon-Event")
+    print("2: Login to Account")
+    
+    choice = input("Auswahl: ")
+
+    while True:
+        if choice == "1":
+            f = wmi.WMI()
+            getRobloxProcess(f.Win32_Process())
+            test()
+        if choice == "2":
+            login()
 
 main()

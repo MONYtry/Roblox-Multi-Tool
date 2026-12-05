@@ -6,154 +6,95 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 import time
 
-password = "MyS3cr3tPAssw0rd1TwoThree$"
-username = "NoOneReally91233"
+account_username= "MyS3cr3tPAssw0rd1TwoThree$"
+account_password = "NoOneReally91233"
 
-driver = webdriver.Chrome()
-wait = WebDriverWait(driver, 30)
+def register():
+    if account_password == "" or account_password == "":
+        print("Login-Credentials are empty, please check them!")
+        return
+    driver = webdriver.Chrome()
+    wait = WebDriverWait(driver, 30)
 
-driver.get("https://www.roblox.com/de/CreateAccount")
+    driver.get("https://www.roblox.com/de/CreateAccount")
 
-# Warten, bis die Dropdowns geladen sind
-wait.until(
-    EC.presence_of_element_located(
-        (By.CSS_SELECTOR, 'button[aria-label="Tag"]')
-    )
-)
-
-# Cookie-Banner
-try:
-    cookie = WebDriverWait(driver, 5).until(
-        EC.element_to_be_clickable(
-            (By.XPATH, "//button[contains(., 'Alle ablehnen')]")
+    # Cookie-Banner ablehnen
+    try:
+        cookie = WebDriverWait(driver, 5).until(
+            EC.element_to_be_clickable(
+                (By.XPATH, "//button[contains(., 'Alle ablehnen')]")
+            )
         )
-    )
-    cookie.click()
-except TimeoutException:
-    pass
+        cookie.click()
+    except TimeoutException:
+        pass
 
+    # Warten, bis die Dropdowns geladen sind
+    wait.until(EC.presence_of_element_located( (By.CSS_SELECTOR, 'button[aria-label="Tag"]')))
 
-# Tag-Button erneut suchen
-tag = wait.until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[@role='combobox' and @aria-label='Tag']")
-    )
-)
+    # Tag-Button erneut suchen und aufklappen
+    tag = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[@role='combobox' and @aria-label='Tag']")))
+    driver.execute_script("arguments[0].scrollIntoView({block:'center'});", tag)
+    tag.click()
+    print("Tag-Dropdown-Menu geöffnet!")
 
-driver.execute_script(
-    "arguments[0].scrollIntoView({block:'center'});", tag
-)
-tag.click()
+    # Tag 01 auswählen
+    tag_option = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[.//span[normalize-space()='01']]")))
+    tag_option.click()
+    print("Tag 01 ausgewählt!")
+    time.sleep(2)
 
+    # Monat-Button suchen und aufklappen
+    monat = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[@role='combobox' and @aria-label='Monat']")))
+    driver.execute_script("arguments[0].scrollIntoView({block:'center'});", monat)
+    monat.click()
+    print("Monat-Dropdown-Menu geöffnet!")
 
-# Tag 01 auswählen
-tag_option = wait.until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[.//span[normalize-space()='01']]")
-    )
-)
-tag_option.click()
+    # Januar auswählen
+    monat_option = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[.//span[normalize-space()='Januar']]")))
+    monat_option.click()
+    print("Monat 01 ausgewählt!")
+    time.sleep(2)
 
-print("Tag 01 ausgewählt!")
+    # Jahr-Button suchen und aufklappen
+    jahr = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[@role='combobox' and @aria-label='Jahr']")))
+    driver.execute_script("arguments[0].scrollIntoView({block:'center'});", jahr)
+    jahr.click()
+    
+    # Jahr auswählen
+    jahr_option = wait.until(EC.element_to_be_clickable((By.XPATH, "//button[.//span[normalize-space()='1999']]")))
+    jahr_option.click()
+    print("Jahr 1999 ausgewählt!")
+    time.sleep(2)
 
-time.sleep(2)
+    # Username
+    username = wait.until(EC.element_to_be_clickable((By.ID, "signup-username")))
+    username.send_keys(account_username)
 
+    # Weiter-Button finden
+    weiter = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, 'button[aria-label="Weiter"]')))
 
-monat = wait.until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[@role='combobox' and @aria-label='Monat']")
-    )
-)
+    # Zum Button scrollen
+    driver.execute_script("arguments[0].scrollIntoView({block:'center'});", weiter)
 
-driver.execute_script(
-    "arguments[0].scrollIntoView({block:'center'});", monat
-)
-monat.click()
+    # Warten bis er aktiviert ist
+    wait.until(lambda d: weiter.is_displayed() and weiter.is_enabled())
+    weiter.click()
+    time.sleep(1)
 
-monat_option = wait.until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[.//span[normalize-space()='Januar']]")
-    )
-)
-monat_option.click()
-print("Monat 01 ausgewählt!")
+    password = wait.until(EC.element_to_be_clickable((By.ID, "signup-v2-password")))
+    password.send_keys(account_password)
+    time.sleep(1)
 
-time.sleep(2)
+    # Weiter-Button finden und zu ihm scrollen
+    addPassword = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, 'button[aria-label="Passwort hinzufügen"]')))
+    driver.execute_script("arguments[0].scrollIntoView({block:'center'});", addPassword)
+    
+    # Warten bis der Button sichtbar ist und er aktiv ist
+    wait.until(lambda d: addPassword.is_displayed() and addPassword.is_enabled())
+    
+    addPassword.click()
 
-
-jahr = wait.until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[@role='combobox' and @aria-label='Jahr']")
-    )
-)
-
-driver.execute_script(
-    "arguments[0].scrollIntoView({block:'center'});", jahr
-)
-jahr.click()
-
-jahr_option = wait.until(
-    EC.element_to_be_clickable(
-        (By.XPATH, "//button[.//span[normalize-space()='1999']]")
-    )
-)
-jahr_option.click()
-print("Jahr 1999 ausgewählt!")
-
-
-time.sleep(2)
-
-# Username
-username = wait.until(
-    EC.element_to_be_clickable((By.ID, "signup-username"))
-)
-username.send_keys(username)
-
-# Weiter-Button finden
-weiter = wait.until(
-    EC.presence_of_element_located(
-        (By.CSS_SELECTOR, 'button[aria-label="Weiter"]')
-    )
-)
-
-# Zum Button scrollen
-driver.execute_script(
-    "arguments[0].scrollIntoView({block:'center'});", weiter
-)
-
-# Warten bis er aktiviert ist
-wait.until(
-    lambda d: weiter.is_displayed() and weiter.is_enabled()
-)
-
-weiter.click()
-
-time.sleep(1)
-password = wait.until(
-    EC.element_to_be_clickable((By.ID, "signup-v2-password"))
-)
-password.send_keys(password)
-
-time.sleep(1)
-
-# Weiter-Button finden
-addPassword = wait.until(
-    EC.presence_of_element_located(
-        (By.CSS_SELECTOR, 'button[aria-label="Passwort hinzufügen"]')
-    )
-)
-
-# Zum Button scrollen
-driver.execute_script(
-    "arguments[0].scrollIntoView({block:'center'});", addPassword
-)
-
-# Warten, bis er aktiviert ist
-wait.until(
-    lambda d: addPassword.is_displayed() and addPassword.is_enabled()
-)
-addPassword.click()
-
-input("Enter zum Beenden...")
-driver.quit()
+    input("Enter zum Beenden...")
+    driver.quit()
 
