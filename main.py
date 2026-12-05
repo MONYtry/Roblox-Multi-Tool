@@ -1,16 +1,18 @@
-from robloxScan import getRobloxProcess, getRobloxHandles
+from robloxScan import getRobloxProcess
 import wmi
 from singleTon import test
 from robloxLogin import login
-
+from robloxRegistration import register
 
 RED = "\033[91m"
 WHITE = "\033[97m"
 RESET = "\033[0m"
+
 options = []
 options.append({"typ": "SingleTon-Event", "description": "Close the SingleTon-Event and launch Roblox-Client without limits!", "key": "1"})
-options.append({"typ": "Register-Account", "description": "Register a optionsw account with ease", "key": "3"})
 options.append({"typ": "Login-Account", "description": "Log into an account", "key": "2"})
+options.append({"typ": "Register-Account", "description": "Register a optionsw account with ease", "key": "3"})
+
 
 
 header = """
@@ -46,9 +48,12 @@ def main():
             f = wmi.WMI()
             getRobloxProcess(f.Win32_Process())
             test()
+            continue
         if choice == "2":
             login()
+            continue
         if choice == "3":
-            break
+            register()
+            continue
 
 main()
